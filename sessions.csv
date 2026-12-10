@@ -1,9 +1,9 @@
 set,show,day,start,end,area,title,room,type,link
-tx,auto,mon,13:15,14:45,Neuroscience,Aquipta workshop 1,Grand Klimt 1,platform,
+tx,auto,mon,13:15,14:45,Neuroscience,Aquipta workshop 1,Grand Klimt 1,platform,https://dmpbt.github.io/gmm27-workshops/test?t=kevin
 aa,auto,mon,14:20,15:10,Allergan Aesthetics,Size of the Prize & Right to Win,Grand Klimt 2/3,platform,
-tx,auto,mon,15:00,16:30,Neuroscience,Aquipta workshop 2,Grand Klimt 1,platform,
-tx,auto,tue,14:45,15:45,Immunology,"One Rheum, rotation 3",Grand Klimt 1,pdf,
-tx,auto,tue,16:00,17:00,Immunology,"One Rheum, rotation 4",Grand Klimt 1,pdf,
-tx+aa,auto,wed,09:15,10:15,Oncology,VEN/CLL,Grand Park 1/2/3,platform,
+tx,auto,mon,15:00,16:30,Neuroscience,Aquipta workshop 2,Grand Klimt 1,platform,https://dmpbt.github.io/gmm27-workshops/test?t=didgeridoo
+tx,auto,tue,14:45,15:45,Immunology,"One Rheum, rotation 3",Grand Klimt 1,pdf,https://dmpbt.github.io/gmm27-workshops/test?t=corndog
+tx,auto,tue,16:00,17:00,Immunology,"One Rheum, rotation 4",Grand Klimt 1,pdf,https://dmpbt.github.io/gmm27-workshops/test?t=sheeit
+tx+aa,auto,wed,09:15,10:15,Oncology,VEN/CLL,Grand Park 1/2/3,platform,https://dmpbt.github.io/gmm27-workshops/test?t=tangerine
 tx+aa,auto,wed,10:30,11:30,Oncology,Tepkinly / Epkinly,Grand Klimt 1,game,
 tx+aa,auto,wed,10:30,11:30,Oncology,Elahere,Park Suite 7/8,platform,

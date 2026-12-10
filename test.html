@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMM test link</title>
+<style>
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;background:#172b60;color:#fff;font:700 clamp(40px,9vw,120px)/1.1 Gotham,Arial,Helvetica,sans-serif;text-align:center}
+main{padding:6vw}
+svg{width:min(80vw,70vh);height:auto;display:block;margin:0 auto}
+p{margin:24px 0 0;font-size:clamp(18px,3vw,28px);font-weight:400;opacity:.8}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+const CORNDOG=`<svg viewBox="0 0 400 400" aria-label="A corn dog on a stick">
+<rect x="188" y="250" width="24" height="140" rx="10" fill="#e8d2a6"/>
+<ellipse cx="200" cy="160" rx="78" ry="135" fill="#c9832e"/>
+<ellipse cx="185" cy="140" rx="50" ry="105" fill="#dc9a42"/>
+<ellipse cx="170" cy="110" rx="18" ry="45" fill="#efbd6c" opacity=".7"/>
+<path d="M165 60 Q185 80 205 60 T245 60 M150 110 Q175 130 200 110 T250 110 M148 160 Q173 180 198 160 T252 160 M155 210 Q180 230 205 210 T245 210" fill="none" stroke="#f4c81c" stroke-width="12" stroke-linecap="round"/>
+</svg>`;
+const CAN=`<svg viewBox="0 0 400 400" aria-label="A can of tangerine sparkling water">
+<ellipse cx="200" cy="58" rx="95" ry="20" fill="#c9ccd2"/>
+<path d="M105 58 V342 Q105 362 200 362 Q295 362 295 342 V58 Q295 78 200 78 Q105 78 105 58Z" fill="#ffffff"/>
+<path d="M105 230 Q150 200 200 230 T295 225 V342 Q295 362 200 362 Q105 362 105 342Z" fill="#f28c1e"/>
+<path d="M105 255 Q150 228 200 255 T295 250" fill="none" stroke="#ffb347" stroke-width="10"/>
+<circle cx="200" cy="165" r="52" fill="#f7931e"/>
+<circle cx="200" cy="165" r="40" fill="#ffa940"/>
+<path d="M200 125 v80 M160 165 h80 M172 137 l56 56 M228 137 l-56 56" stroke="#f7931e" stroke-width="4"/>
+<path d="M200 113 q18 -22 40 -14 q-14 20 -40 14Z" fill="#3d8b3d"/>
+<text x="200" y="300" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30" fill="#fff">TANGERINE</text>
+<text x="200" y="330" text-anchor="middle" font-family="Arial" font-size="17" fill="#fff">sparkling water</text>
+<ellipse cx="200" cy="58" rx="60" ry="10" fill="#aeb2b9"/>
+</svg>`;
+const T={kevin:"Hello Kevin",didgeridoo:"DIDGERIDOO",corndog:CORNDOG,sheeit:"SHEEEITTTT",tangerine:CAN};
+const k=new URLSearchParams(location.search).get("t");
+document.getElementById("m").innerHTML=(T[k]||"Test link")+"<p>DMP test link</p>";
+</script>
+</body>
+</html>
