@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AA Workshops">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#172b60">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>GMM 2027 workshops</title>
+<meta name="claude:search" content="A launcher page for shared workshop iPads at a corporate meeting. Attendees pick the day, see each workshop with its time and room, and tap a large button to open that session's digital platform or pre-read PDF. Styled like a sunset sea with ripple rings in deep blue, caribbean, azure and gold, with colour-coded day tabs and big 24-hour times; also called a kiosk home screen or session link hub.">
+<style>
+/* VOICE everyday, calm and quick: an attendee should find the button in two seconds
+   IDEA Relentless Impact: a drop hitting water, ripples stacking into a wave
+   PICTURE sunset header band with ripple rings; sessions as a timeline with large hanging 24-hour times
+   COLOUR 2027 theme guide: Deep Blue #172b60 base, Caribbean, Glassy Azure, Neutral Gold, Blush
+   TYPE Gotham (guide) with Arial fallback, bold headlines, book body
+   LAYOUT header band, three day tabs, session rows full width; one column on phone */
+:root{color-scheme:light dark;--blue:#172b60;--bg:light-dark(#ffffff,#0d1938);--ink:light-dark(#172b60,#f3f5fa);--soft:light-dark(#55607e,#aab4cf);--line:light-dark(#dfe3ee,#263867);--card:light-dark(#f4f6fb,#13224b);--btn:light-dark(#172b60,#f3f5fa);--btnink:light-dark(#ffffff,#172b60);--day:#77deda}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Gotham,"Gotham Book",Arial,Helvetica,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.draft{background:light-dark(#fff4d6,#2b2410);color:light-dark(#5a4300,#f3dc9a);font-size:14px;padding:8px 0}
+.draft .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{position:relative;overflow:hidden;background:linear-gradient(180deg,#b9a3cc 0%,#f3c3a6 36%,#f6d49a 56%,#8fa0b8 64%,#2f4f8f 72%,#172b60 100%);color:#172b60}
+header svg.rip{position:absolute;inset:auto 0 0 0;width:100%;height:46%;pointer-events:none}
+.top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px 88px}
+h1{font-weight:700;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{color:#172b60;margin:6px 0 0;opacity:.85}
+.clock{text-align:right}
+.clock b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock span{color:#172b60;opacity:.85;font-size:14px;white-space:nowrap}
+
+</style>
+<div class="draft"><div class="wrap"><span><b id="modeword">Draft for DMP review.</b> Sessions from Kindle's iPad tracker (12/9); links and PDFs are placeholders until Kindle sends final content.</span><span>Times shown in Vienna time</span></div></div>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>GM Meeting 2027 workshops</h1>
+      <p class="sub">Tap your session when it opens.</p>
+    </div>
+    <div class="clock" aria-live="polite"><b id="now">--:--</b><span id="today">Vienna</span></div>
+  </div>
+  <svg class="rip" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-opacity=".35" id="rings"></g></svg>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-block:14px}
+.tab{appearance:none;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:64px;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.tab b{font-size:20px;font-weight:700;line-height:1.15}
+.tab span{font-size:14px;color:var(--soft)}
+.tab{border-bottom-width:6px;border-bottom-color:var(--c)}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);border-bottom-color:var(--c);color:#fff}
+.tab[aria-selected=true] span{color:#fff;opacity:.85}
+.tab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+<nav><div class="wrap tabs" role="tablist" id="tabs"></div></nav>
+
+<style>
+main{padding-block:24px 48px}
+.dayhead{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.dayhead i{width:28px;height:8px;border-radius:4px;background:var(--day);flex:none}
+.dayhead h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.list{list-style:none;margin:0;padding:0;position:relative}
+.list::before{content:"";position:absolute;left:calc(7.2em + 13px);top:18px;bottom:18px;width:6px;border-radius:3px;background:var(--day);opacity:.55}
+.row{display:grid;grid-template-columns:7.2em 32px minmax(0,1fr);align-items:start;gap:0;padding:10px 0}
+.time{font-weight:700;font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:14px}
+.time small{display:block;font-size:15px;font-weight:500;color:var(--soft);margin-top:2px}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--blue);margin:20px 0 0 5px;position:relative;z-index:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+.tag{font-size:14px;font-weight:700;color:var(--soft);margin:0}
+.card h3{margin:2px 0 4px;font-size:clamp(20px,2.2vw,26px);line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.room{margin:0;color:var(--soft);font-size:16px}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;min-width:190px;padding:0 24px;border-radius:14px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap}
+.go svg{width:20px;height:20px;flex:none}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go:active{transform:translateY(1px)}
+.go.off{background:transparent;color:var(--soft);border:2px dashed var(--line);cursor:default;font-weight:700}
+.live .card{border-color:var(--day);box-shadow:0 0 0 3px var(--day) inset}
+:root:not([data-theme=dark]) .dot{border-color:var(--blue)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dot{border-color:var(--day)}}
+:root[data-theme=dark] .dot{border-color:var(--day)}
+:root[data-theme=dark] .tab[aria-selected=true]{background:#2c4b96;border-color:#2c4b96}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tab[aria-selected=true]{background:#2c4b96;border-color:#2c4b96}}
+.live .dot{background:var(--day);animation:pulse 2s ease-in-out infinite}
+.badge{display:inline-block;background:var(--day);color:#172b60;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.done{opacity:.55}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--day) 25%,transparent)}}
+.empty{color:var(--soft);padding:20px 0}
+@media(max-width:700px){.card{grid-template-columns:minmax(0,1fr)}.go{width:100%}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.list::before,.dot{display:none}.time{padding:6px 0 8px;font-size:22px}.time small{display:inline;margin-left:8px}.tabs{gap:6px}.tab{padding:8px 10px;min-height:58px}.tab b{font-size:15px}.tab span{font-size:13px}.clock{text-align:left}}
+</style>
+<main class="wrap">
+  <div class="dayhead"><i></i><h2 id="dayname"></h2></div>
+  <ol class="list" id="list"></ol>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding-block:18px 28px}
+footer p{margin:0}
+</style>
+<footer><div class="wrap"><p>Need help? Raise your hand and a DMP technician will come to your table.</p><p id="upd" style="margin-top:4px;font-size:13px"></p></div></footer>
+
+<script>
+{
+  const SET="aa";
+  const OPEN_BEFORE=15; // a session's button unlocks this many minutes before it starts
+  const DAYS=[
+    {id:"mon",date:"2027-01-18",tab:"Monday",sub:"18 January",name:"Monday, 18 January",c:"#77deda"},
+    {id:"tue",date:"2027-01-19",tab:"Tuesday",sub:"19 January",name:"Tuesday, 19 January",c:"#5ec6f0"},
+    {id:"wed",date:"2027-01-20",tab:"Wednesday",sub:"20 January",name:"Wednesday, 20 January",c:"#e09e45"}
+  ];
+  // sessions.csv (one folder up) holds every session. set = tx or aa (which iPads see it); show = auto (unlocks on its day, 15 min before start), open (always open) or hidden.
+  // mode.txt: preview = every day and link open for testing; live = day and time rules apply.
+  let SESSIONS=[
+    {set:"tx",show:"auto",day:"mon",start:"13:15",end:"14:45",tag:"Neuroscience",title:"Aquipta workshop 1",room:"Grand Klimt 1",kind:"platform",url:null},
+    {set:"aa",show:"auto",day:"mon",start:"14:20",end:"15:10",tag:"Allergan Aesthetics",title:"Size of the Prize & Right to Win",room:"Grand Klimt 2/3",kind:"platform",url:null},
+    {set:"tx",show:"auto",day:"mon",start:"15:00",end:"16:30",tag:"Neuroscience",title:"Aquipta workshop 2",room:"Grand Klimt 1",kind:"platform",url:null},
+    {set:"tx",show:"auto",day:"tue",start:"14:45",end:"15:45",tag:"Immunology",title:"One Rheum, rotation 3",room:"Grand Klimt 1",kind:"pdf",url:null},
+    {set:"tx",show:"auto",day:"tue",start:"16:00",end:"17:00",tag:"Immunology",title:"One Rheum, rotation 4",room:"Grand Klimt 1",kind:"pdf",url:null},
+    {set:"tx",show:"auto",day:"wed",start:"09:15",end:"10:15",tag:"Oncology",title:"VEN/CLL",room:"Grand Park 1/2/3",kind:"platform",url:null},
+    {set:"tx",show:"auto",day:"wed",start:"10:30",end:"11:30",tag:"Oncology",title:"Tepkinly / Epkinly",room:"Grand Klimt 1",kind:"game",url:null},
+    {set:"tx",show:"auto",day:"wed",start:"10:30",end:"11:30",tag:"Oncology",title:"Elahere",room:"Park Suite 7/8",kind:"platform",url:null}
+  ];
+  let MODE="live";
+  const parseCSV=txt=>{const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'&&txt[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()!==""))};
+  const toSessions=txt=>{const rows=parseCSV(txt);const h=rows.shift().map(x=>x.trim().toLowerCase());const g=(r,k)=>(h.indexOf(k)<0?"":(r[h.indexOf(k)]||"")).trim();
+    const out=rows.map(r=>({set:(g(r,"set")||"tx").toLowerCase(),show:["open","hidden"].includes(g(r,"show").toLowerCase())?g(r,"show").toLowerCase():"auto",day:g(r,"day").toLowerCase().slice(0,3),start:g(r,"start"),end:g(r,"end"),tag:g(r,"area"),title:g(r,"title"),room:g(r,"room"),kind:["platform","game","pdf"].includes(g(r,"type").toLowerCase())?g(r,"type").toLowerCase():"platform",url:/^https?:\/\//i.test(g(r,"link"))?g(r,"link"):null})).filter(s=>s.day&&s.title);
+    out.sort((a,b)=>a.start.localeCompare(b.start));if(!out.length)throw new Error("empty");return out};
+  try{const saved=JSON.parse(localStorage.getItem("gmm27-sessions2")||"null");if(Array.isArray(saved)&&saved.length)SESSIONS=saved}catch(e){}
+  try{const m=localStorage.getItem("gmm27-mode");if(m==="preview"||m==="live")MODE=m}catch(e){}
+  let updated="";
+  const BUILD="2026-12-10d";
+  const checkBuild=async()=>{try{const r=await fetch("./version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD)location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash)}catch(e){}};
+  const load=async()=>{try{const r=await fetch("./mode.txt?t="+Date.now(),{cache:"no-store"});if(r.ok){const m=(await r.text()).trim().toLowerCase();if(m==="preview"||m==="live"){MODE=m;try{localStorage.setItem("gmm27-mode",m)}catch(e){}}}}catch(e){}
+    try{const r=await fetch("./sessions.csv?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);SESSIONS=toSessions(await r.text());try{localStorage.setItem("gmm27-sessions2",JSON.stringify(SESSIONS))}catch(e){}updated=vienna().time}catch(e){}render()};
+  const LABEL={platform:"Open platform",game:"Open game",pdf:"Open pre-read"};
+  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const tabs=document.getElementById("tabs"),list=document.getElementById("list"),dayname=document.getElementById("dayname");
+  const vienna=()=>{
+    const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour==="24"?"00":p.hour}:${p.minute}`};
+  };
+  const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+  const hhmm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+  const dayOf=id=>DAYS.find(d=>d.id===id);
+  const mine=()=>SESSIONS.filter(s=>s.set===SET&&s.show!=="hidden"&&dayOf(s.day));
+  const shownDays=()=>{const v=vienna();return DAYS.filter(d=>mine().some(s=>s.day===d.id)&&(MODE==="preview"||d.date<=v.date))};
+  const unlocked=s=>{if(MODE==="preview"||s.show==="open")return true;const v=vienna(),dd=dayOf(s.day).date;if(v.date!==dd)return v.date>dd;return mins(v.time)>=mins(s.start)-OPEN_BEFORE};
+  const state=s=>{const v=vienna(),dd=dayOf(s.day).date;if(v.date!==dd)return v.date>dd?"done":"";return v.time>=s.end?"done":v.time>=s.start?"live":""};
+
+  let current=null;
+  const render=()=>{
+    const mw=document.getElementById("modeword");if(mw)mw.textContent=MODE==="preview"?"Preview mode: every day and link is open for testing.":"Draft for DMP review.";
+    const days=shownDays();
+    if(!days.length){
+      const first=DAYS.find(d=>mine().some(s=>s.day===d.id))||DAYS[0];
+      document.documentElement.style.setProperty("--day",first.c);
+      tabs.innerHTML="";dayname.textContent="Opens "+first.name;
+      list.innerHTML=`<li class="empty">Your workshop content will appear here on the day of your session.</li>`;
+    }else{
+      const today=days.find(d=>d.date===vienna().date);
+      if(!days.some(d=>d.id===current))current=(today||(vienna().date<days[0].date?days[0]:days[days.length-1])).id;
+      const d=dayOf(current);
+      document.documentElement.style.setProperty("--day",d.c);
+      dayname.textContent=d.name;
+      tabs.style.gridTemplateColumns=`repeat(${days.length},minmax(0,1fr))`;
+      tabs.innerHTML=days.map(x=>`<button class="tab" role="tab" id="tab-${x.id}" style="--c:${x.c}" aria-selected="${x.id===current}" data-id="${x.id}"><b>${x.tab}</b><span>${x.sub}</span></button>`).join("");
+      const rows=mine().filter(s=>s.day===current);
+      list.innerHTML=rows.map(s=>{
+        const st=state(s);
+        const btn=!unlocked(s)?`<span class="go off" aria-disabled="true">Opens at ${hhmm(mins(s.start)-OPEN_BEFORE)}</span>`:s.url?`<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">${LABEL[s.kind]} ${ICON}</a>`:`<span class="go off" aria-disabled="true">Link to come</span>`;
+        return `<li class="row ${st}"><div class="time">${esc(s.start)}<small>to ${esc(s.end)}</small></div><div class="dot"></div><div class="card"><div><p class="tag">${esc(s.tag)}${st==="live"?'<span class="badge">Now</span>':""}</p><h3>${esc(s.title)}</h3><p class="room">${esc(s.room)}</p></div>${btn}</div></li>`;
+      }).join("");
+    }
+    document.getElementById("upd").textContent=updated?"Session list checked "+updated:"";
+  };
+  const pick=id=>{current=id;try{history.replaceState(null,"","#"+id)}catch(e){location.hash=id}render()};
+  tabs.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)pick(b.dataset.id)});
+  tabs.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight"].includes(e.key))return;const ds=shownDays();const i=ds.findIndex(d=>d.id===current);if(i<0)return;const n=ds[(i+(e.key==="ArrowRight"?1:ds.length-1))%ds.length];pick(n.id);document.getElementById("tab-"+n.id).focus()});
+  const tick=()=>{
+    const v=vienna();
+    document.getElementById("now").textContent=v.time;
+    const d=new Date(v.date+"T12:00:00");
+    document.getElementById("today").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" · Vienna";
+  };
+  const fromHash=location.hash.slice(1);if(DAYS.some(d=>d.id===fromHash))current=fromHash;
+  {const g=document.getElementById("rings");g.innerHTML=[1,2,3,4,5,6,7].map(i=>`<ellipse cx="240" cy="104" rx="${i*46}" ry="${i*9}" stroke-width="${2.2-i*.2}"/>`).join("")+`<circle cx="240" cy="104" r="3" fill="#ffffff" fill-opacity=".8" stroke="none"/>`}
+  if("serviceWorker" in navigator){try{navigator.serviceWorker.register("./sw.js").catch(()=>{})}catch(e){}}
+  tick();render();load();
+  setInterval(()=>{tick();render()},30000);
+  setInterval(()=>{load();checkBuild()},60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();checkBuild()}});
+}
+</script>
+</body>
+</html>
