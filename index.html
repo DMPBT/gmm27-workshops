@@ -110,7 +110,7 @@ main{padding-block:24px 48px}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding-block:18px 28px}
 footer p{margin:0}
 </style>
-<footer><div class="wrap"><p>Need help? Raise your hand and a DMP technician will come to your table.</p></div></footer>
+<footer><div class="wrap"><p>Need help? Raise your hand and a DMP technician will come to your table.</p><p id="upd" style="margin-top:4px;font-size:13px"></p></div></footer>
 
 <script>
 {
@@ -119,8 +119,9 @@ footer p{margin:0}
     {id:"tue",date:"2027-01-19",tab:"Tuesday",sub:"19 January",name:"Tuesday, 19 January",c:"#5ec6f0"},
     {id:"wed",date:"2027-01-20",tab:"Wednesday",sub:"20 January",name:"Wednesday, 20 January",c:"#e09e45"}
   ];
-  // kind: platform | game | pdf. url stays null until Kindle sends final content.
-  const SESSIONS=[
+  // Sessions live in sessions.csv beside this page (one line per session; type = platform, game or pdf; leave link empty for "Link to come").
+  // The page re-reads it every minute. These defaults are used only if it can't load and nothing was saved.
+  let SESSIONS=[
     {day:"mon",start:"13:15",end:"14:45",tag:"Neuroscience",title:"Aquipta workshop 1",room:"Grand Klimt 1",kind:"platform",url:null},
     {day:"mon",start:"14:20",end:"15:10",tag:"Allergan Aesthetics",title:"Size of the Prize & Right to Win",room:"Grand Klimt 2/3",kind:"platform",url:null},
     {day:"mon",start:"15:00",end:"16:30",tag:"Neuroscience",title:"Aquipta workshop 2",room:"Grand Klimt 1",kind:"platform",url:null},
@@ -130,6 +131,13 @@ footer p{margin:0}
     {day:"wed",start:"10:30",end:"11:30",tag:"Oncology",title:"Tepkinly / Epkinly",room:"Grand Klimt 1",kind:"game",url:null},
     {day:"wed",start:"10:30",end:"11:30",tag:"Oncology",title:"Elahere",room:"Park Suite 7/8",kind:"platform",url:null}
   ];
+  const parseCSV=txt=>{const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'&&txt[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()!==""))};
+  const toSessions=txt=>{const rows=parseCSV(txt);const h=rows.shift().map(x=>x.trim().toLowerCase());const g=(r,k)=>(r[h.indexOf(k)]||"").trim();
+    const out=rows.map(r=>({day:g(r,"day").toLowerCase().slice(0,3),start:g(r,"start"),end:g(r,"end"),tag:g(r,"area"),title:g(r,"title"),room:g(r,"room"),kind:["platform","game","pdf"].includes(g(r,"type").toLowerCase())?g(r,"type").toLowerCase():"platform",url:/^https?:\/\//i.test(g(r,"link"))?g(r,"link"):null})).filter(s=>s.day&&s.title);
+    out.sort((a,b)=>a.start.localeCompare(b.start));if(!out.length)throw new Error("empty");return out};
+  try{const saved=JSON.parse(localStorage.getItem("gmm27-sessions")||"null");if(Array.isArray(saved)&&saved.length)SESSIONS=saved}catch(e){}
+  let updated="";
+  const load=async()=>{try{const r=await fetch("sessions.csv?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);SESSIONS=toSessions(await r.text());try{localStorage.setItem("gmm27-sessions",JSON.stringify(SESSIONS))}catch(e){}updated=vienna().time;render()}catch(e){}};
   const LABEL={platform:"Open platform",game:"Open game",pdf:"Open pre-read"};
   const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -153,6 +161,7 @@ footer p{margin:0}
       const btn=s.url?`<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">${LABEL[s.kind]} ${ICON}</a>`:`<span class="go off" aria-disabled="true">Link to come</span>`;
       return `<li class="row ${st}"><div class="time">${esc(s.start)}<small>to ${esc(s.end)}</small></div><div class="dot"></div><div class="card"><div><p class="tag">${esc(s.tag)}${st==="live"?'<span class="badge">Now</span>':""}</p><h3>${esc(s.title)}</h3><p class="room">${esc(s.room)}</p></div>${btn}</div></li>`;
     }).join(""):`<li class="empty">No iPad sessions this day.</li>`;
+    document.getElementById("upd").textContent=updated?"Session list checked "+updated:"";
   };
   const pick=id=>{current=id;try{history.replaceState(null,"","#"+id)}catch(e){location.hash=id}render()};
   tabs.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)pick(b.dataset.id)});
@@ -169,8 +178,10 @@ footer p{margin:0}
   current=DAYS.some(d=>d.id===fromHash)?fromHash:(todayDay?todayDay.id:"mon");
   addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(DAYS.some(d=>d.id===h)&&h!==current){current=h;render()}});
   {const g=document.getElementById("rings");g.innerHTML=[1,2,3,4,5,6,7].map(i=>`<ellipse cx="240" cy="104" rx="${i*46}" ry="${i*9}" stroke-width="${2.2-i*.2}"/>`).join("")+`<circle cx="240" cy="104" r="3" fill="#ffffff" fill-opacity=".8" stroke="none"/>`}
-  tick();render();
+  tick();render();load();
   setInterval(()=>{tick();render()},30000);
+  setInterval(load,60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
