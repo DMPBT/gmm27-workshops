@@ -110,7 +110,7 @@ main{padding-block:24px 48px}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding-block:18px 28px}
 footer p{margin:0}
 </style>
-<footer><div class="wrap"><p>Need help? Raise your hand and a DMP technician will come to your table.</p><p id="upd" style="margin-top:4px;font-size:13px"></p></div></footer>
+<footer><div class="wrap"><p id="upd" style="font-size:13px"></p></div></footer>
 
 <script>
 {
@@ -141,7 +141,7 @@ footer p{margin:0}
   try{const saved=JSON.parse(localStorage.getItem("gmm27-sessions2")||"null");if(Array.isArray(saved)&&saved.length)SESSIONS=saved}catch(e){}
   try{const m=localStorage.getItem("gmm27-mode");if(m==="preview"||m==="live")MODE=m}catch(e){}
   let updated="";
-  const BUILD="2026-12-10e";
+  const BUILD="2026-12-10f";
   const checkBuild=async()=>{try{const r=await fetch("./version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD)location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash)}catch(e){}};
   const load=async()=>{try{const r=await fetch("./mode.txt?t="+Date.now(),{cache:"no-store"});if(r.ok){const m=(await r.text()).trim().toLowerCase();if(m==="preview"||m==="live"){MODE=m;try{localStorage.setItem("gmm27-mode",m)}catch(e){}}}}catch(e){}
     try{const r=await fetch("./sessions.csv?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);SESSIONS=toSessions(await r.text());try{localStorage.setItem("gmm27-sessions2",JSON.stringify(SESSIONS))}catch(e){}updated=vienna().time}catch(e){}render()};
