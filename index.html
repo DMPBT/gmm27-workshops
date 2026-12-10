@@ -137,6 +137,8 @@ footer p{margin:0}
     out.sort((a,b)=>a.start.localeCompare(b.start));if(!out.length)throw new Error("empty");return out};
   try{const saved=JSON.parse(localStorage.getItem("gmm27-sessions")||"null");if(Array.isArray(saved)&&saved.length)SESSIONS=saved}catch(e){}
   let updated="";
+  const BUILD="2026-12-10b";
+  const checkBuild=async()=>{try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD)location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash)}catch(e){}};
   const load=async()=>{try{const r=await fetch("sessions.csv?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);SESSIONS=toSessions(await r.text());try{localStorage.setItem("gmm27-sessions",JSON.stringify(SESSIONS))}catch(e){}updated=vienna().time;render()}catch(e){}};
   const LABEL={platform:"Open platform",game:"Open game",pdf:"Open pre-read"};
   const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -180,8 +182,8 @@ footer p{margin:0}
   {const g=document.getElementById("rings");g.innerHTML=[1,2,3,4,5,6,7].map(i=>`<ellipse cx="240" cy="104" rx="${i*46}" ry="${i*9}" stroke-width="${2.2-i*.2}"/>`).join("")+`<circle cx="240" cy="104" r="3" fill="#ffffff" fill-opacity=".8" stroke="none"/>`}
   tick();render();load();
   setInterval(()=>{tick();render()},30000);
-  setInterval(load,60000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+  setInterval(()=>{load();checkBuild()},60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();checkBuild()}});
 }
 </script>
 </body>
