@@ -121,7 +121,7 @@ footer p{margin:0}
     {id:"tue",date:"2027-01-19",tab:"Tuesday",sub:"19 January",name:"Tuesday, 19 January",c:"#5ec6f0"},
     {id:"wed",date:"2027-01-20",tab:"Wednesday",sub:"20 January",name:"Wednesday, 20 January",c:"#e09e45"}
   ];
-  // sessions.csv (one folder up) holds every session. set = tx or aa (which iPads see it); show = auto (unlocks on its day, 15 min before start), open (always open) or hidden.
+  // sessions.csv holds every session. set = tx, aa, or tx+aa (which iPads see it); live mode shows today only; show = auto (unlocks on its day, 15 min before start), open (always open) or hidden.
   // mode.txt: preview = every day and link open for testing; live = day and time rules apply.
   let SESSIONS=[
     {set:"tx",show:"auto",day:"mon",start:"13:15",end:"14:45",tag:"Neuroscience",title:"Aquipta workshop 1",room:"Grand Klimt 1",kind:"platform",url:null},
@@ -141,7 +141,7 @@ footer p{margin:0}
   try{const saved=JSON.parse(localStorage.getItem("gmm27-sessions2")||"null");if(Array.isArray(saved)&&saved.length)SESSIONS=saved}catch(e){}
   try{const m=localStorage.getItem("gmm27-mode");if(m==="preview"||m==="live")MODE=m}catch(e){}
   let updated="";
-  const BUILD="2026-12-10d";
+  const BUILD="2026-12-10e";
   const checkBuild=async()=>{try{const r=await fetch("./version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD)location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash)}catch(e){}};
   const load=async()=>{try{const r=await fetch("./mode.txt?t="+Date.now(),{cache:"no-store"});if(r.ok){const m=(await r.text()).trim().toLowerCase();if(m==="preview"||m==="live"){MODE=m;try{localStorage.setItem("gmm27-mode",m)}catch(e){}}}}catch(e){}
     try{const r=await fetch("./sessions.csv?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);SESSIONS=toSessions(await r.text());try{localStorage.setItem("gmm27-sessions2",JSON.stringify(SESSIONS))}catch(e){}updated=vienna().time}catch(e){}render()};
@@ -156,8 +156,8 @@ footer p{margin:0}
   const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
   const hhmm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
   const dayOf=id=>DAYS.find(d=>d.id===id);
-  const mine=()=>SESSIONS.filter(s=>s.set===SET&&s.show!=="hidden"&&dayOf(s.day));
-  const shownDays=()=>{const v=vienna();return DAYS.filter(d=>mine().some(s=>s.day===d.id)&&(MODE==="preview"||d.date<=v.date))};
+  const mine=()=>SESSIONS.filter(s=>String(s.set).toLowerCase().split(/[^a-z]+/).includes(SET)&&s.show!=="hidden"&&dayOf(s.day));
+  const shownDays=()=>{const v=vienna();return DAYS.filter(d=>mine().some(s=>s.day===d.id)&&(MODE==="preview"||d.date===v.date))};
   const unlocked=s=>{if(MODE==="preview"||s.show==="open")return true;const v=vienna(),dd=dayOf(s.day).date;if(v.date!==dd)return v.date>dd;return mins(v.time)>=mins(s.start)-OPEN_BEFORE};
   const state=s=>{const v=vienna(),dd=dayOf(s.day).date;if(v.date!==dd)return v.date>dd?"done":"";return v.time>=s.end?"done":v.time>=s.start?"live":""};
 
@@ -166,10 +166,10 @@ footer p{margin:0}
     const mw=document.getElementById("modeword");if(mw)mw.textContent=MODE==="preview"?"Preview mode: every day and link is open for testing.":"Draft for DMP review.";
     const days=shownDays();
     if(!days.length){
-      const first=DAYS.find(d=>mine().some(s=>s.day===d.id))||DAYS[0];
-      document.documentElement.style.setProperty("--day",first.c);
-      tabs.innerHTML="";dayname.textContent="Opens "+first.name;
-      list.innerHTML=`<li class="empty">Your workshop content will appear here on the day of your session.</li>`;
+      const v=vienna(),next=DAYS.find(d=>d.date>v.date&&mine().some(s=>s.day===d.id));
+      document.documentElement.style.setProperty("--day",(next||DAYS[0]).c);
+      tabs.innerHTML="";dayname.textContent=next?"Opens "+next.name:"No workshops on this iPad today";
+      list.innerHTML=`<li class="empty">${next?"Your workshop content will appear here on the day of your session.":"Please return this iPad to a DMP technician."}</li>`;
     }else{
       const today=days.find(d=>d.date===vienna().date);
       if(!days.some(d=>d.id===current))current=(today||(vienna().date<days[0].date?days[0]:days[days.length-1])).id;
